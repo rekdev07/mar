@@ -1,11 +1,11 @@
-import { type Client } from '../database.ts'
+import { type Pool } from '../database.ts'
 
 declare global {
-    namespace Express {
-        interface Request {
-            pool?: Client
-        }
-    }
+	namespace Express {
+		interface Request {
+			pool?: Pool
+		}
+	}
 }
 
 export {}
