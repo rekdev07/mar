@@ -1,7 +1,7 @@
 import { Pool } from 'pg'
 
 function pool() {
-	return new Pool()
+	return new Pool({ pipeline: true })
 }
 
 async function query(pool: Pool, query: string, values?: any[]) {
