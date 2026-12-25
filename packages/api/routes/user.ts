@@ -15,9 +15,7 @@ userRouter.post('/register', async (req, res) => {
 	const user: UserObject = req.body
 
 	if (req.pool) {
-		const userModel = new User(req.pool)
-
-		await userModel.create(user)
+		await User.create(req.pool, user)
 
 		res.send(user)
 	} else {
@@ -29,9 +27,7 @@ userRouter.post('/login', async (req, res) => {
 	const authObject: AuthObject = req.body
 
 	if (req.pool) {
-		const userModel = new User(req.pool)
-
-		const retrievedUser = await userModel.retrieveByEmail(authObject.email)
+		const retrievedUser = await User.retrieveByEmail(req.pool, authObject.email)
 
 		if (
 			retrievedUser &&
