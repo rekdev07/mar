@@ -1,11 +1,11 @@
-import { Client } from 'pg'
+import { Pool } from 'pg'
 
-async function connect() {
-	return await new Client().connect()
+function pool() {
+	return new Pool()
 }
 
-async function query(client: Client, query: string, values?: any[]) {
-	return (await client.query(query, values)).rows
+async function query(pool: Pool, query: string, values?: any[]) {
+	return (await pool.query(query, values)).rows
 }
 
-export { connect, query, type Client }
+export { pool, query, type Pool }
