@@ -13,7 +13,7 @@ class User {
 
 		await query(
 			this.pool,
-			'INSER INTO users(username, fullname, email, password) VALUES ($1, $2, $3, $4)',
+			'INSERT INTO users(username, fullname, email, password) VALUES ($1, $2, $3, $4)',
 			[username, fullname, email, password],
 		)
 	}
