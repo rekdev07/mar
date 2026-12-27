@@ -1,7 +1,7 @@
 import express, { type Express, type Request, type Response } from 'express'
 import bodyParser from 'body-parser'
 import { pool } from './database.ts'
-import poolInjector from './middleware/database-manager.ts'
+import poolInjector from './middleware/database.ts'
 import userRouter from './routes/user.ts'
 
 const appPool = pool()

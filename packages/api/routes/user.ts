@@ -3,7 +3,7 @@ import { Router } from 'express'
 import jwt from 'jsonwebtoken'
 import User from '../models/user.ts'
 import { type UserObject, type AuthObject } from '../types/user.ts'
-import authGuard from '../middleware/auth-guard.ts'
+import authGuard from '../middleware/auth.ts'
 
 const userRouter = Router()
 
