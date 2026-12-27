@@ -20,18 +20,12 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@types/body-parser": "^2.2.0",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
-    "globals": "^17.15.1",
-    "jiti": "^2.7.0",
     "prettier": "3.10.3",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript": "^6.0.3"
   }
 }
