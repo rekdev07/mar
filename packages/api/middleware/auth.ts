@@ -1,5 +1,5 @@
 import { type Request, type Response, type NextFunction } from 'express'
-import jwt from 'jsonwebtoken'
+import { jwtVerify } from 'jose'
 
 async function authGuard(req: Request, res: Response, next: NextFunction) {
 	const authHeader = req.headers['authorization']
@@ -8,11 +8,14 @@ async function authGuard(req: Request, res: Response, next: NextFunction) {
 
 	if (SECRET_KEY && token) {
 		try {
-			const decoded = jwt.verify(token, SECRET_KEY)
+			const secret = new TextEncoder().encode(process.env.SECRET_KEY)
+
+			const { payload, protectedHeader} = await jwtVerify(token, secret)
 			next()
 
-            console.log(decoded)
-		} catch {
+            console.log(payload)
+		} catch (e) {
+			console.log(e)
 			res.send({ message: 'Invalid token' })
 		}
 	}

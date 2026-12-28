@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { Router } from 'express'
-import jwt from 'jsonwebtoken'
+import { SignJWT } from 'jose'
 import User from '../models/user.ts'
 import { type UserObject, type AuthObject } from '../types/user.ts'
 import authGuard from '../middleware/auth.ts'
@@ -34,10 +34,19 @@ userRouter.post('/login', async (req, res) => {
 			retrievedUser.password === authObject.password &&
 			process.env.SECRET_KEY
 		) {
-			const token = jwt.sign({ authObject }, process.env.SECRET_KEY, {
-				expiresIn: '90d',
-			})
-			res.send({ token: token })
+			const { email, password } = retrievedUser
+
+			const secret = new TextEncoder().encode(process.env.SECRET_KEY)
+
+			const alg = 'HS256'
+
+			const jwt = await new SignJWT({ email, password })
+				.setProtectedHeader({ alg })
+				.setIssuedAt()
+				.setExpirationTime('90d')
+				.sign(secret)
+
+			res.send({ token: jwt })
 		} else {
 			throw new Error('Invalid credentials')
 		}
