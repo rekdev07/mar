@@ -4,6 +4,7 @@ import { SignJWT } from 'jose'
 import User from '../models/user.ts'
 import { type UserObject, type AuthObject } from '../types/user.ts'
 import authGuard from '../middleware/auth.ts'
+import { error } from '../middleware/errors.ts'
 
 const userRouter = Router()
 
@@ -11,46 +12,40 @@ userRouter.get('/protected-route', authGuard, (req, res) => {
 	res.send({ message: 'You have accessed a protected route' })
 })
 
-userRouter.post('/register', async (req, res) => {
+userRouter.post('/register', async (req, res, next) => {
 	const user: UserObject = req.body
 
-	if (req.pool) {
-		await User.create(req.pool, user)
+	if (!req.pool) return next(error())
 
-		res.send(user)
-	} else {
-		throw new Error('Database connection error')
-	}
+	await User.create(req.pool, user)
+
+	res.send(user)
 })
 
-userRouter.post('/login', async (req, res) => {
+userRouter.post('/login', async (req, res, next) => {
 	const authObject: AuthObject = req.body
 
-	if (req.pool) {
-		const retrievedUser = await User.retrieveByEmail(req.pool, authObject.email)
+	// TODO: Replace to development and production specific errors
+	if (!req.pool || !process.env.SECRET_KEY) return next(error())
 
-		if (
-			retrievedUser &&
-			retrievedUser.password === authObject.password &&
-			process.env.SECRET_KEY
-		) {
-			const { email, password } = retrievedUser
+	const retrievedUser = await User.retrieveByEmail(req.pool, authObject.email)
 
-			const secret = new TextEncoder().encode(process.env.SECRET_KEY)
+	if (!retrievedUser || !(retrievedUser.password === authObject.password))
+		return next(error(401, 'Invalid credentials'))
 
-			const alg = 'HS256'
+	const { email, password } = retrievedUser
 
-			const jwt = await new SignJWT({ email, password })
-				.setProtectedHeader({ alg })
-				.setIssuedAt()
-				.setExpirationTime('90d')
-				.sign(secret)
+	const secret = new TextEncoder().encode(process.env.SECRET_KEY)
 
-			res.send({ token: jwt })
-		} else {
-			throw new Error('Invalid credentials')
-		}
-	}
+	const alg = 'HS256'
+
+	const token = await new SignJWT({ email, password })
+		.setProtectedHeader({ alg })
+		.setIssuedAt()
+		.setExpirationTime('90d')
+		.sign(secret)
+
+	res.send({ token: token })
 })
 
 export default userRouter
