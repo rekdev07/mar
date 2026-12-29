@@ -1,4 +1,3 @@
-import process from 'node:process'
 import { Router } from 'express'
 import { SignJWT } from 'jose'
 import User from '../models/user.ts'
