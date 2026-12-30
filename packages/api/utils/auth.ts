@@ -7,9 +7,9 @@ async function validateCredentials(pool: Pool, authObject: AuthObject) {
 	const retrievedUser = await User.retrieveByEmail(pool, authObject.email)
 
 	return (
-		!retrievedUser ||
-		retrievedUser instanceof Error ||
-		!(await verify(retrievedUser.password, authObject.password))
+		retrievedUser &&
+		!(retrievedUser instanceof Error) &&
+		(await verify(retrievedUser.password, authObject.password))
 	)
 }
 
