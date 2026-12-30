@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { SignJWT } from 'jose'
+import { hash, verify } from 'argon2'
 import User from '../models/user.ts'
 import { type UserObject, type AuthObject } from '../types/user.ts'
 import authGuard from '../middleware/auth.ts'
@@ -16,9 +17,13 @@ userRouter.post('/register', async (req, res, next) => {
 
 	if (!req.pool) return next(error())
 
+	const passwordHash = await hash(user.password)
+
+	user.password = passwordHash
+
 	await User.create(req.pool, user)
 
-	res.send(user)
+	res.send({ message: 'User was created sucessfully' })
 })
 
 userRouter.post('/login', async (req, res, next) => {
@@ -29,7 +34,10 @@ userRouter.post('/login', async (req, res, next) => {
 
 	const retrievedUser = await User.retrieveByEmail(req.pool, authObject.email)
 
-	if (!retrievedUser || !(retrievedUser.password === authObject.password))
+	if (
+		!retrievedUser ||
+		!(await verify(retrievedUser.password, authObject.password))
+	)
 		return next(error(401, 'Invalid credentials'))
 
 	const { email, password } = retrievedUser
