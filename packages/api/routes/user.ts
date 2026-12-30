@@ -21,7 +21,9 @@ userRouter.post('/register', async (req, res, next) => {
 
 	user.password = passwordHash
 
-	await User.create(req.pool, user)
+	const result = await User.create(req.pool, user)
+
+	if (result instanceof Error) return next(error(409, 'User already exists'))
 
 	res.send({ message: 'User was created sucessfully' })
 })
@@ -36,6 +38,7 @@ userRouter.post('/login', async (req, res, next) => {
 
 	if (
 		!retrievedUser ||
+		retrievedUser instanceof Error ||
 		!(await verify(retrievedUser.password, authObject.password))
 	)
 		return next(error(401, 'Invalid credentials'))
