@@ -2,8 +2,8 @@ import { STATUS_CODES } from 'node:http'
 import { type Request, type Response, type NextFunction } from 'express'
 
 class APIError extends Error {
-	status: number
-	expose: boolean
+	status?: number
+	expose?: boolean
 
 	constructor(message: string, status: number, expose: boolean) {
 		super(message)
@@ -15,7 +15,7 @@ class APIError extends Error {
 	}
 }
 
-function error(status: number = 500, message: string = 'Unknown server error', expose: boolean = true) {
+function error(status: number = 500, message: string = 'Internal Server Error', expose: boolean = true) {
 	const err = new APIError(message, status, expose)
 
 	return err
@@ -27,7 +27,10 @@ function errorHandler(
 	res: Response,
 	next: NextFunction,
 ) {
-	res.send({ error: err.expose ? err.message : STATUS_CODES[err.status] })
+	const status = err.status || 500
+	res.status(status)
+
+	res.send({ error: err.expose ? err.message : STATUS_CODES[status] })
 }
 
 export { errorHandler, error, APIError }
