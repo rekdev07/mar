@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { SignJWT } from 'jose'
 import { hash, verify } from 'argon2'
 import User from '../models/user.ts'
+import { validateCredentials } from '../utils/auth.ts'
 import { type UserObject, type AuthObject } from '../types/user.ts'
 import authGuard from '../middleware/auth.ts'
 import { error } from '../middleware/errors.ts'
@@ -34,16 +35,10 @@ userRouter.post('/login', async (req, res, next) => {
 	// TODO: Replace to development and production specific errors
 	if (!req.pool || !process.env.SECRET_KEY) return next(error())
 
-	const retrievedUser = await User.retrieveByEmail(req.pool, authObject.email)
-
-	if (
-		!retrievedUser ||
-		retrievedUser instanceof Error ||
-		!(await verify(retrievedUser.password, authObject.password))
-	)
+	if (!(await validateCredentials(req.pool, authObject)))
 		return next(error(401, 'Invalid credentials'))
 
-	const { email, password } = retrievedUser
+	const { email, password } = authObject
 
 	const secret = new TextEncoder().encode(process.env.SECRET_KEY)
 
