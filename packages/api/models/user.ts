@@ -1,6 +1,6 @@
 import { type UserObject, type UserObjectWithId } from '../types/user.ts'
 import { QueryError } from '../errors/generic.ts'
-import { query, type Pool } from '../database.ts'
+import { safeQuery, type Pool } from '../database.ts'
 
 class User {
 	static async create(
@@ -9,7 +9,7 @@ class User {
 	): Promise<Error | undefined> {
 		const { username, fullname, email, password } = userObject
 
-		const result = await query(
+		const result = await safeQuery(
 			pool,
 			'INSERT INTO users(username, fullname, email, password) VALUES ($1, $2, $3, $4)',
 			[username, fullname, email, password],
@@ -24,7 +24,7 @@ class User {
 	): Promise<UserObjectWithId | null | Error> {
 		let user: UserObjectWithId | null = null
 
-		const result = await query(pool, 'SELECT * FROM users WHERE email = $1', [
+		const result = await safeQuery(pool, 'SELECT * FROM users WHERE email = $1', [
 			email,
 		])
 

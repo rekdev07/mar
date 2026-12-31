@@ -5,7 +5,7 @@ function pool() {
 	return new Pool({ pipeline: true })
 }
 
-async function query(pool: Pool, query: string, values?: any[]) {
+async function safeQuery(pool: Pool, query: string, values?: any[]) {
 	try {
 		return (await pool.query(query, values)).rows
 	} catch (e) {
@@ -17,4 +17,4 @@ async function query(pool: Pool, query: string, values?: any[]) {
 	}
 }
 
-export { pool, query, type Pool }
+export { pool, safeQuery, type Pool }
