@@ -1,4 +1,5 @@
 import { type UserObject, type UserObjectWithId } from '../types/user.ts'
+import { QueryError } from '../errors/generic.ts'
 import { query, type Pool } from '../database.ts'
 
 class User {
@@ -14,7 +15,7 @@ class User {
 			[username, fullname, email, password],
 		)
 
-		if (result instanceof Error) return result
+		if (result instanceof QueryError) return result
 	}
 
 	static async retrieveByEmail(
@@ -27,7 +28,7 @@ class User {
 			email,
 		])
 
-		if (result instanceof Error) return result
+		if (result instanceof QueryError) return result
 
 		if (result.length > 0) {
 			user = result[0]

@@ -34,4 +34,16 @@ class ValidationError extends APIError {
 	}
 }
 
-export { APIError, ValidationError }
+class QueryError extends APIError {
+	constructor(
+		message: string = 'An error has occured while processing the request',
+		expose: boolean = true,
+		status: number = 500,
+	) {
+		super(message, status, expose)
+
+		Object.setPrototypeOf(this, QueryError.prototype)
+	}
+}
+
+export { APIError, ValidationError, QueryError }
