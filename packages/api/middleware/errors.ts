@@ -29,6 +29,9 @@ function errorHandler(
 	} else if (err instanceof APIError) {
 		res.status(status)
 		res.send({ error: err.expose ? err.message : STATUS_CODES[status] })
+	} else {
+		res.status(status)
+		res.send({ error: STATUS_CODES[status] })
 	}
 }
 
