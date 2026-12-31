@@ -1,9 +1,11 @@
 import { type Request, type Response, type NextFunction } from 'express'
 import { hash } from 'argon2'
 import { SignJWT } from 'jose'
-import { type UserObject, type AuthObject } from '../types/user.ts'
+import { type RegisterObject, type LoginObject } from '../types/auth.ts'
 import User from '../models/user.ts'
-import { validateCredentials } from '../utils/auth.ts'
+import { RegisterObjectSchema, LoginObjectSchema } from '../schemas/user.ts'
+import { validate } from '../utils/validations.ts'
+import { validateCredentials, registerToUser } from '../utils/auth.ts'
 import { error } from '../middleware/errors.ts'
 
 // TODO: Remove this function once the real functionality is implemented
@@ -16,7 +18,9 @@ async function protectedRouteExample(
 }
 
 async function register(req: Request, res: Response, next: NextFunction) {
-	const user: UserObject = req.body
+	const user = registerToUser(
+		validate(RegisterObjectSchema, req.body) as RegisterObject,
+	)
 
 	if (!req.pool) return next(error())
 
@@ -32,7 +36,7 @@ async function register(req: Request, res: Response, next: NextFunction) {
 }
 
 async function login(req: Request, res: Response, next: NextFunction) {
-	const authObject: AuthObject = req.body
+	const authObject = validate(LoginObjectSchema, req.body) as LoginObject
 
 	// TODO: Replace to development and production specific errors
 	if (!req.pool || !process.env.SECRET_KEY) return next(error())
