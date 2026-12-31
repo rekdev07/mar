@@ -1,8 +1,8 @@
 import { type Request, type Response, type NextFunction } from 'express'
 import { jwtVerify } from 'jose'
+import { type LoginObject } from '../types/auth.ts'
 import { validateCredentials } from '../utils/auth.ts'
 import { error } from './errors.ts'
-import { type AuthObject } from '../types/user.ts'
 
 async function authGuard(req: Request, res: Response, next: NextFunction) {
 	const authHeader = req.headers['authorization']
@@ -17,10 +17,12 @@ async function authGuard(req: Request, res: Response, next: NextFunction) {
 
 		const { payload } = await jwtVerify(token, secret)
 
-		const authObject: AuthObject = payload as AuthObject
+		const loginObject: LoginObject = payload as LoginObject
 
-		if (!(await validateCredentials(req.pool, authObject)))
+		if (!(await validateCredentials(req.pool, loginObject)))
 			return next(error(401, 'Invalid credentials'))
+
+		req.loggedUser = loginObject
 
 		next()
 	} catch (e) {
