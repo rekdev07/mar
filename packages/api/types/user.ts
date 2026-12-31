@@ -7,6 +7,4 @@ type UserObject = {
 
 type UserObjectWithId = UserObject & { id: number }
 
-type AuthObject = { email: string; password: string }
-
-export { type UserObject, type UserObjectWithId, type AuthObject}
+export { type UserObject, type UserObjectWithId }

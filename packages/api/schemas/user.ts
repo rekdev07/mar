@@ -12,4 +12,9 @@ const RegisterObjectSchema = z
 		message: 'Passwords do not match',
 	})
 
-export { RegisterObjectSchema }
+const LoginObjectSchema = z.object({
+	email: z.email().max(254),
+	password: z.string(),
+})
+
+export { RegisterObjectSchema, LoginObjectSchema }
