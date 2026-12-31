@@ -10,7 +10,7 @@ const appPool = pool()
 
 const app: Express = express()
 
-app.use(bodyParser.json())
+app.use(express.json({ strict: true }))
 app.use(
 	poolInjector({
 		pool: appPool,
