@@ -1,10 +1,18 @@
 type ProjectObject = {
-    name: string
-    uuid: string
+	name: string
+	uuid: string
 }
 
 type ProjectCreationObject = {
-    name: string
+	name: string
 }
 
-export { type ProjectObject, type ProjectCreationObject }
+type ProjectRetrievalObject = {
+	uuid: string
+}
+
+export {
+	type ProjectObject,
+	type ProjectCreationObject,
+	type ProjectRetrievalObject,
+}

@@ -4,6 +4,7 @@ import poolInjector from './middleware/database.ts'
 import { errorHandler } from './middleware/errors.ts'
 import notFoundHandler from './middleware/404.ts'
 import userRouter from './routes/user.ts'
+import projectRouter from './routes/project.ts'
 
 const appPool = pool()
 
@@ -17,6 +18,7 @@ app.use(
 )
 
 app.use('/users', userRouter)
+app.use('/projects', projectRouter)
 
 app.use(errorHandler)
 app.use(notFoundHandler)
